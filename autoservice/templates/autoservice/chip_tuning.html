@@ -1,0 +1,101 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Чип-тюнинг{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-badge">Улучшение</div>
+    <h2 class="page-title">Чип-тюнинг</h2>
+    <p class="page-text">
+        Настройка мощности и крутящего момента для автомобиля <strong>{{ user_car.display_title }}</strong>.
+    </p>
+</div>
+
+<div class="detail-layout">
+    <div class="card form-box">
+        <h3>Текущие характеристики</h3>
+
+        <div class="detail-specs" style="margin-bottom: 18px;">
+            <div class="spec-item">
+                <span class="spec-label">Текущая мощность</span>
+                <span class="spec-value">{{ user_car.display_horsepower }} л.с.</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Текущий момент</span>
+                <span class="spec-value">{{ user_car.display_torque }} Нм</span>
+            </div>
+        </div>
+
+        {% if form %}
+            <h3>Пакеты из базы</h3>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <div class="actions">
+                    <button class="btn" type="submit" name="calculate_chip">Рассчитать</button>
+                    {% if result %}
+                        <button class="btn btn-secondary" type="submit" name="apply_chip">Применить пакет</button>
+                    {% endif %}
+                    <a class="btn btn-secondary" href="{% url 'autoservice:car_detail' car_pk=user_car.pk %}">Назад</a>
+                </div>
+            </form>
+        {% endif %}
+
+        {% if manual_form %}
+            <h3>Ручной чип-тюнинг</h3>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ manual_form.as_p }}
+
+                <div class="actions">
+                    <button class="btn" type="submit" name="calculate_chip">Рассчитать</button>
+                    {% if result %}
+                        <button class="btn btn-secondary" type="submit" name="apply_chip">Применить пакет</button>
+                    {% endif %}
+                    <a class="btn btn-secondary" href="{% url 'autoservice:car_detail' car_pk=user_car.pk %}">Назад</a>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Результат</h3>
+
+        {% if result %}
+            <div class="detail-specs">
+                <div class="spec-item">
+                    <span class="spec-label">Пакет</span>
+                    <span class="spec-value">{{ result.option_name }}</span>
+                </div>
+
+                <div class="spec-item">
+                    <span class="spec-label">Было</span>
+                    <span class="spec-value">{{ result.stock_power }} л.с. / {{ result.stock_torque }} Нм</span>
+                </div>
+
+                <div class="spec-item">
+                    <span class="spec-label">Станет</span>
+                    <span class="spec-value">{{ result.new_power }} л.с. / {{ result.new_torque }} Нм</span>
+                </div>
+
+                <div class="spec-item">
+                    <span class="spec-label">Цена</span>
+                    <span class="spec-value">{{ result.price }} ₽</span>
+                </div>
+            </div>
+
+            {% if result.description %}
+                <p class="info-line" style="margin-top: 16px;">{{ result.description }}</p>
+            {% endif %}
+        {% else %}
+            <div class="empty-box">
+                Выбери пакет или введи свой ручной чип-тюнинг, чтобы увидеть результат.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Карточка машины{% endblock %}
+
+{% block content %}
+<h2 class="page-title">Карточка машины</h2>
+
+<div class="detail-layout">
+    <div class="card">
+        {% if user_car.display_image %}
+            <div class="detail-photo-wrap">
+                <img class="detail-photo" src="{{ user_car.display_image.url }}" alt="{{ user_car.display_title }}">
+            </div>
+        {% endif %}
+
+        <h3>{{ user_car.display_title }}</h3>
+
+        {% if user_car.nickname %}
+            <p class="info-line"><strong>Название в гараже:</strong> {{ user_car.nickname }}</p>
+        {% endif %}
+
+        {% if user_car.vin %}
+            <p class="info-line"><strong>VIN:</strong> {{ user_car.vin }}</p>
+        {% endif %}
+
+        {% if user_car.applied_chip_tuning %}
+            <p class="info-line"><strong>Применённый чип-тюнинг:</strong> {{ user_car.applied_chip_tuning.name }}</p>
+        {% endif %}
+
+        <div class="actions">
+            <a class="btn" href="{% url 'autoservice:edit_car' car_pk=user_car.pk %}">Редактировать</a>
+            <a class="btn btn-secondary" href="{% url 'autoservice:car_3d_view' car_pk=user_car.pk %}">3D-модель</a>
+            <a class="btn btn-danger" href="{% url 'autoservice:delete_car' pk=user_car.pk %}">Удалить</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Характеристики</h3>
+
+        <div class="detail-specs">
+            <div class="spec-item">
+                <span class="spec-label">Год</span>
+                <span class="spec-value">{{ user_car.display_year }}</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Двигатель</span>
+                <span class="spec-value">{{ user_car.display_engine }}</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Текущая мощность</span>
+                <span class="spec-value">{{ user_car.display_horsepower }} л.с.</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Текущий крутящий момент</span>
+                <span class="spec-value">{{ user_car.display_torque }} Нм</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Пробег</span>
+                <span class="spec-value">{{ user_car.mileage }} км</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Цвет</span>
+                <span class="spec-value">{{ user_car.current_color }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Статистика по машине</h3>
+
+    <div class="car-info-grid">
+        <div class="car-info-box">
+            <span class="car-info-label">Выбранных запчастей</span>
+            <span class="car-info-value">{{ selected_parts_count }}</span>
+        </div>
+
+        <div class="car-info-box">
+            <span class="car-info-label">Записей обслуживания</span>
+            <span class="car-info-value">{{ service_records_count }}</span>
+        </div>
+
+        <div class="car-info-box">
+            <span class="car-info-label">Стоимость запчастей</span>
+            <span class="car-info-value">{{ parts_total }} ₽</span>
+        </div>
+
+        <div class="car-info-box">
+            <span class="car-info-label">Общая стоимость владения</span>
+            <span class="car-info-value">{{ total_ownership_cost }} ₽</span>
+        </div>
+    </div>
+
+    {% if last_service %}
+        <p class="info-line">
+            <strong>Последнее обслуживание:</strong>
+            {{ last_service.service_type.name }} — {{ last_service.service_date }}
+        </p>
+    {% else %}
+        <p class="info-line">Обслуживаний пока нет.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Быстрые переходы</h3>
+    <div class="actions">
+        <a class="btn" href="{% url 'autoservice:parts_catalog' car_pk=user_car.pk %}">Каталог запчастей</a>
+        <a class="btn btn-secondary" href="{% url 'autoservice:selected_parts' car_pk=user_car.pk %}">Мои запчасти</a>
+        <a class="btn btn-secondary" href="{% url 'autoservice:service_list' car_pk=user_car.pk %}">Обслуживание</a>
+        <a class="btn btn-secondary" href="{% url 'autoservice:chip_tuning' car_pk=user_car.pk %}">Чип-тюнинг</a>
+        <a class="btn btn-secondary" href="{% url 'autoservice:ownership_cost' car_pk=user_car.pk %}">Стоимость владения</a>
+        <a class="btn btn-secondary" href="{% url 'autoservice:service_recommendations' car_pk=user_car.pk %}">Рекомендации сервиса</a>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Актуальные предложения сервиса</h3>
+
+    {% if offers %}
+        {% for offer in offers %}
+            <div class="subtle-card" style="margin-bottom: 12px;">
+                <p class="info-line"><strong>{{ offer.title }}</strong></p>
+                <p class="info-line">Категория: {{ offer.get_category_display }}</p>
+                <p class="info-line">Цена: {{ offer.price }} ₽</p>
+                <p class="info-line">{{ offer.description }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-box">Для этой машины пока нет рекомендаций.</div>
+    {% endif %}
+</div>
+{% endblock %}

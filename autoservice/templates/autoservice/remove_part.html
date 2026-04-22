@@ -1,0 +1,22 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Удаление запчасти{% endblock %}
+
+{% block content %}
+<h2 class="page-title">Удаление запчасти</h2>
+
+<div class="card form-box">
+    <p class="page-text">
+        Удалить <strong>{{ item.part.name }}</strong> из списка для
+        <strong>{{ user_car.car_model.brand }} {{ user_car.car_model.name }}</strong>?
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="actions">
+            <button class="btn btn-danger" type="submit">Да, удалить</button>
+            <a class="btn btn-secondary" href="{% url 'autoservice:selected_parts' user_car.pk %}">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

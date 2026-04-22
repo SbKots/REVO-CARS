@@ -1,0 +1,26 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="hero-badge">Create account</div>
+        <h2 class="page-title">Регистрация</h2>
+        <p class="page-text">
+            Создай аккаунт и получи доступ к личному гаражу, рекомендациям,
+            3D-конфигуратору и сервисной истории.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <div class="actions">
+                <button class="btn" type="submit">Создать аккаунт</button>
+                <a class="btn btn-secondary" href="{% url 'autoservice:login' %}">Уже есть аккаунт</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

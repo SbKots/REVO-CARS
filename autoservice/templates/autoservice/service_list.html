@@ -1,0 +1,98 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Обслуживание{% endblock %}
+
+{% block content %}
+<div class="hero">
+    
+    <h2 class="page-title">Обслуживание автомобиля</h2>
+    <p class="page-text">
+        Контроль пробега, история сервиса, бонусная система и рекомендации по следующим работам.
+    </p>
+</div>
+
+<div class="detail-layout">
+    <div class="card">
+        <h3>{{ user_car.display_title }}</h3>
+
+        <div class="detail-specs">
+            <div class="spec-item">
+                <span class="spec-label">Текущий пробег</span>
+                <span class="spec-value">{{ user_car.mileage }} км</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Обслуживаний расходников</span>
+                <span class="spec-value">{{ consumable_count }}</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Следующий номер ТО</span>
+                <span class="spec-value">{{ next_bonus_number }}</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Бонус</span>
+                <span class="spec-value">
+                    {% if will_be_bonus %}Следующее ТО бесплатное{% else %}Обычный визит{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a class="btn" href="{% url 'autoservice:add_service_record' user_car.pk %}">Добавить обслуживание</a>
+            <a class="btn btn-secondary" href="{% url 'autoservice:car_detail' car_pk=user_car.pk %}">Назад</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Сроки замены</h3>
+
+        {% if service_statuses %}
+            {% for status in service_statuses %}
+                <div class="sub-card" style="margin-bottom: 12px;">
+                    <p class="info-line"><strong>{{ status.service_type.name }}</strong></p>
+
+                    {% if status.last_record %}
+                        <p class="info-line">Последняя замена: {{ status.last_record.mileage_at_service }} км</p>
+                        <p class="info-line">Следующая замена: {{ status.next_due }} км</p>
+
+                        {% if status.remaining > 0 %}
+                            <p class="info-line">Осталось: {{ status.remaining }} км</p>
+                        {% elif status.remaining is not None %}
+                            <p class="info-line"><strong>Замена уже просрочена</strong></p>
+                        {% endif %}
+                    {% else %}
+                        <p class="info-line">Записей пока нет.</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-box">Типы обслуживания не добавлены.</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <h3>История обслуживания</h3>
+
+    {% if records %}
+        {% for record in records %}
+            <div class="sub-card" style="margin-bottom: 12px;">
+                <p class="info-line"><strong>{{ record.service_type.name }}</strong></p>
+                <p class="info-line">Дата: {{ record.service_date }}</p>
+                <p class="info-line">Пробег: {{ record.mileage_at_service }} км</p>
+                <p class="info-line">Расходники: {{ record.parts_cost }} ₽</p>
+                <p class="info-line">Работа: {{ record.labor_cost }} ₽</p>
+                <p class="info-line">Итого: {{ record.total_cost }} ₽</p>
+
+                {% if record.is_bonus_service %}
+                    <p class="info-line"><strong>Бонусное обслуживание</strong></p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-box">История обслуживания пока пуста.</div>
+    {% endif %}
+</div>
+{% endblock %}

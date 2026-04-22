@@ -1,0 +1,26 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        
+        <h2 class="page-title">Вход в систему</h2>
+        <p class="page-text">
+            Войди в личный кабинет, чтобы управлять гаражом, 3D-моделями,
+            обслуживанием и расходами.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <div class="actions">
+                <button class="btn" type="submit">Войти</button>
+                <a class="btn btn-secondary" href="{% url 'autoservice:register' %}">Регистрация</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

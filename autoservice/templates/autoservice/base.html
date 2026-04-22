@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{% static 'autoservice/img/iconka.png' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AutoService{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'autoservice/css/style.css' %}">
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@latest/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@latest/examples/jsm/"
+      }
+    }
+    </script>
+</head>
+<body>
+    <header class="site-header">
+    <div class="header-shell">
+        <div class="header-main">
+            <a class="brand-link" href="{% url 'autoservice:home' %}">
+                
+                <div class="brand-meta">
+                    
+                    <h1 class="logo">REVO-CARS</h1>
+                </div>
+            </a>
+
+            <nav class="nav desktop-nav">
+                <a href="{% url 'autoservice:home' %}">Главная</a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'autoservice:garage_list' %}">Мой гараж</a>
+                    <form action="{% url 'autoservice:logout' %}" method="post" class="logout-form">
+                        {% csrf_token %}
+                        <button class="nav-btn" type="submit">Выход</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'autoservice:login' %}">Вход</a>
+                    <a href="{% url 'autoservice:register' %}">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <nav class="nav mobile-nav">
+            <a href="{% url 'autoservice:home' %}">Главная</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'autoservice:garage_list' %}">Мой гараж</a>
+                <form action="{% url 'autoservice:logout' %}" method="post" class="logout-form mobile-logout">
+                    {% csrf_token %}
+                    <button class="nav-btn" type="submit">Выход</button>
+                </form>
+            {% else %}
+                <a href="{% url 'autoservice:login' %}">Вход</a>
+                <a href="{% url 'autoservice:register' %}">Регистрация</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+    <main class="container main-content">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message-box">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

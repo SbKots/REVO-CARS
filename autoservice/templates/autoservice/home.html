@@ -1,0 +1,24 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h2 class="page-title">Умный автосервис и автотюнинг в одном проекте</h2>
+    <p class="page-text">
+        Личный гараж, 3D-модели автомобилей, подбор запчастей, обслуживание,
+        чип-тюнинг, расходы и рекомендации сервиса — всё в едином интерфейсе.
+    </p>
+
+    <div class="actions">
+        {% if user.is_authenticated %}
+            <a class="btn" href="{% url 'autoservice:garage_list' %}">Перейти в гараж</a>
+        {% else %}
+            <a class="btn" href="{% url 'autoservice:register' %}">Начать</a>
+            <a class="btn btn-secondary" href="{% url 'autoservice:login' %}">У меня уже есть аккаунт</a>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}

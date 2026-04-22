@@ -1,0 +1,42 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Мои запчасти{% endblock %}
+
+{% block content %}
+<h2 class="page-title">Мои запчасти</h2>
+<p class="page-text">
+    Автомобиль: <strong>{{ user_car.car_model.brand }} {{ user_car.car_model.name }}</strong>
+</p>
+
+<div class="actions">
+    <a class="btn btn-secondary" href="{% url 'autoservice:garage_list' %}">Назад в гараж</a>
+    <a class="btn" href="{% url 'autoservice:parts_catalog' user_car.pk %}">Вернуться в каталог</a>
+</div>
+
+<br>
+
+{% if car_parts %}
+    <div class="list">
+        {% for item in car_parts %}
+            <div class="card">
+                <h3>{{ item.part.name }}</h3>
+                <p class="info-line"><strong>Категория:</strong> {{ item.part.category.name }}</p>
+                <p class="info-line"><strong>Цена за 1 шт:</strong> {{ item.part.price }} ₽</p>
+                <p class="info-line"><strong>Количество:</strong> {{ item.quantity }}</p>
+
+                <div class="actions">
+                    <a class="btn btn-danger" href="{% url 'autoservice:remove_part_from_car' user_car.pk item.pk %}">Удалить</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="total-box">
+        Итоговая стоимость: {{ total_price }} ₽
+    </div>
+{% else %}
+    <div class="empty-box">
+        Список запчастей пуст.
+    </div>
+{% endif %}
+{% endblock %}

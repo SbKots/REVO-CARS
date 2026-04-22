@@ -1,0 +1,56 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Добавить автомобиль{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-badge">Новый автомобиль уже в вашем гараже</div>
+    <h2 class="page-title">Добавить автомобиль</h2>
+    <p class="page-text">
+        Можно выбрать готовую модель из базы или создать свою машину вручную:
+        указать характеристики, загрузить фото и 3D-модель.
+    </p>
+</div>
+
+<div class="detail-layout">
+    <div class="card form-box">
+        <h3>Основные данные</h3>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <div class="actions">
+                <button class="btn" type="submit">Сохранить автомобиль</button>
+                <a class="btn btn-secondary" href="{% url 'autoservice:garage_list' %}">Назад</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Что можно добавить</h3>
+
+        <div class="detail-specs">
+            <div class="spec-item">
+                <span class="spec-label">Готовая модель</span>
+                <span class="spec-value">Из базы</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Свои данные</span>
+                <span class="spec-value">Марка / модель / мотор</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Фото</span>
+                <span class="spec-value">Изображение машины</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">3D</span>
+                <span class="spec-value">GLB-модель автомобиля</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

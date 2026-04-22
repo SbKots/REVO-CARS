@@ -1,0 +1,124 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Рекомендации сервиса{% endblock %}
+
+{% block content %}
+<div class="hero">
+    
+    <h2 class="page-title">Рекомендации сервиса</h2>
+    <p class="page-text">
+        Персональные предложения для автомобиля <strong>{{ user_car.display_title }}</strong>,
+        добавленные через административную панель сервиса.
+    </p>
+
+    <div class="actions">
+        <a class="btn btn-secondary" href="{% url 'autoservice:car_detail' car_pk=user_car.pk %}">Назад в карточку машины</a>
+        <a class="btn btn-secondary" href="{% url 'autoservice:garage_list' %}">Назад в гараж</a>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Stage 1</h3>
+
+    {% if grouped_offers.stage1 %}
+        <div class="feature-grid">
+            {% for offer in grouped_offers.stage1 %}
+                <div class="feature-card">
+                    
+                    <h3>{{ offer.title }}</h3>
+                    <p>{{ offer.description }}</p>
+                    <div class="actions">
+                        <span class="btn btn-secondary">{{ offer.price }} ₽</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-box">Для этой машины пока нет Stage 1 предложений.</div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Тормоза</h3>
+
+    {% if grouped_offers.brakes %}
+        <div class="feature-grid">
+            {% for offer in grouped_offers.brakes %}
+                <div class="feature-card">
+                    
+                    <h3>{{ offer.title }}</h3>
+                    <p>{{ offer.description }}</p>
+                    <div class="actions">
+                        <span class="btn btn-secondary">{{ offer.price }} ₽</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-box">Для этой машины пока нет предложений по тормозам.</div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Подвеска</h3>
+
+    {% if grouped_offers.suspension %}
+        <div class="feature-grid">
+            {% for offer in grouped_offers.suspension %}
+                <div class="feature-card">
+                    
+                    <h3>{{ offer.title }}</h3>
+                    <p>{{ offer.description }}</p>
+                    <div class="actions">
+                        <span class="btn btn-secondary">{{ offer.price }} ₽</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-box">Для этой машины пока нет предложений по подвеске.</div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Впуск / выпуск</h3>
+
+    {% if grouped_offers.intake_exhaust %}
+        <div class="feature-grid">
+            {% for offer in grouped_offers.intake_exhaust %}
+                <div class="feature-card">
+                    
+                    <h3>{{ offer.title }}</h3>
+                    <p>{{ offer.description }}</p>
+                    <div class="actions">
+                        <span class="btn btn-secondary">{{ offer.price }} ₽</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-box">Для этой машины пока нет предложений по впуску и выпуску.</div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Внешний тюнинг</h3>
+
+    {% if grouped_offers.exterior %}
+        <div class="feature-grid">
+            {% for offer in grouped_offers.exterior %}
+                <div class="feature-card">
+                    
+                    <h3>{{ offer.title }}</h3>
+                    <p>{{ offer.description }}</p>
+                    <div class="actions">
+                        <span class="btn btn-secondary">{{ offer.price }} ₽</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-box">Для этой машины пока нет предложений по внешнему тюнингу.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Редактировать машину{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-badge">Управление конфигурацией</div>
+    <h2 class="page-title">Редактирование машины</h2>
+    <p class="page-text">
+        Обнови характеристики, пробег, фото, цвет, 3D-модель и другие данные автомобиля.
+    </p>
+</div>
+
+<div class="detail-layout">
+    <div class="card form-box">
+        <h3>{{ user_car.display_title }}</h3>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <div class="actions">
+                <button class="btn" type="submit">Сохранить изменения</button>
+                <a class="btn btn-secondary" href="{% url 'autoservice:car_detail' car_pk=user_car.pk %}">Назад</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Текущая машина</h3>
+
+        {% if user_car.display_image %}
+            <div class="detail-photo-wrap" style="margin-bottom: 16px;">
+                <img class="detail-photo" src="{{ user_car.display_image.url }}" alt="{{ user_car.display_title }}">
+            </div>
+        {% endif %}
+
+        <div class="detail-specs">
+            <div class="spec-item">
+                <span class="spec-label">Название</span>
+                <span class="spec-value">{{ user_car.display_title }}</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Мощность</span>
+                <span class="spec-value">{{ user_car.display_horsepower }} л.с.</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Момент</span>
+                <span class="spec-value">{{ user_car.display_torque }} Нм</span>
+            </div>
+
+            <div class="spec-item">
+                <span class="spec-label">Пробег</span>
+                <span class="spec-value">{{ user_car.mileage }} км</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

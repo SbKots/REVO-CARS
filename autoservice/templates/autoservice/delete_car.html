@@ -1,0 +1,19 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Удаление автомобиля{% endblock %}
+
+{% block content %}
+<h2 class="page-title">Удаление автомобиля</h2>
+
+<div class="card form-box">
+    <p class="page-text">Удалить автомобиль <strong>{{ car }}</strong>?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="actions">
+            <button class="btn btn-danger" type="submit">Да, удалить</button>
+            <a class="btn btn-secondary" href="{% url 'autoservice:garage_list' %}">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

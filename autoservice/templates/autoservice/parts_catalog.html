@@ -1,0 +1,38 @@
+{% extends 'autoservice/base.html' %}
+
+{% block title %}Каталог запчастей{% endblock %}
+
+{% block content %}
+<h2 class="page-title">Каталог запчастей</h2>
+<p class="page-text">
+    Автомобиль: <strong>{{ user_car.car_model.brand }} {{ user_car.car_model.name }}</strong>
+</p>
+
+<div class="actions">
+    <a class="btn btn-secondary" href="{% url 'autoservice:garage_list' %}">Назад в гараж</a>
+    <a class="btn" href="{% url 'autoservice:selected_parts' user_car.pk %}">Перейти в мои запчасти</a>
+</div>
+
+<br>
+
+{% if parts %}
+    <div class="list">
+        {% for part in parts %}
+            <div class="card">
+                <h3>{{ part.name }}</h3>
+                <p class="info-line"><strong>Категория:</strong> {{ part.category.name }}</p>
+                <p class="info-line"><strong>Описание:</strong> {{ part.description }}</p>
+                <p class="info-line"><strong>Цена:</strong> {{ part.price }} ₽</p>
+
+                <div class="actions">
+                    <a class="btn" href="{% url 'autoservice:add_part_to_car' user_car.pk part.pk %}">Добавить</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-box">
+        Для этой модели пока нет запчастей.
+    </div>
+{% endif %}
+{% endblock %}

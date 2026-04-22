@@ -1,0 +1,56 @@
+{% extends 'autoservice/base.html' %}
+{% load static %}
+
+{% block title %}3D-модель{% endblock %}
+
+{% block content %}
+<h2 class="page-title">3D-модель автомобиля</h2>
+
+<p class="page-text">
+    Автомобиль:
+    <strong>{{ user_car.car_model.brand }} {{ user_car.car_model.name }}</strong>
+</p>
+
+<div class="actions">
+    <a class="btn btn-secondary" href="{% url 'autoservice:car_detail' car_pk=user_car.pk %}">Назад в карточку машины</a>
+    <a class="btn btn-secondary" href="{% url 'autoservice:garage_list' %}">Назад в гараж</a>
+</div>
+
+<br>
+
+{% if model_url %}
+    <div class="card">
+        <div class="hero-badge">Настройка внешнего вида</div>
+
+        <form method="post" id="saveColorForm" class="color-form">
+            {% csrf_token %}
+
+            <div class="form-row">
+                <label for="bodyColor"><strong>Цвет кузова:</strong></label>
+                <input type="color" id="bodyColor" value="{{ saved_color }}">
+                <input type="hidden" name="current_color" id="currentColorHidden" value="{{ saved_color }}">
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-secondary" id="applyColorBtn" type="button">Применить</button>
+                <button class="btn" type="submit">Сохранить цвет</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <div
+            id="viewer"
+            class="viewer-box"
+            data-model-url="{{ model_url }}"
+            data-saved-color="{{ saved_color }}"
+            data-paint-keyword="{{ paint_keyword }}"
+        ></div>
+    </div>
+{% else %}
+    <div class="empty-box">
+        Для этой модели автомобиля ещё не загружена 3D-модель.
+    </div>
+{% endif %}
+<script type="module" src="{% static 'autoservice/js/car_viewer.js' %}"></script>
+{% endblock %}
