@@ -9,10 +9,17 @@
         <p class="page-text">
             Здесь находятся все автомобили, которые пользователь добавил в свой личный гараж.
         </p>
+        <div class="hero-badge">Избранных машин: {{ favorites_count }}</div>
     </div>
 
     <div class="actions">
         <a class="btn" href="{% url 'autoservice:add_car' %}">Добавить автомобиль</a>
+
+        {% if show_favorites %}
+            <a class="btn btn-secondary" href="{% url 'autoservice:garage_list' %}">Показать все</a>
+        {% else %}
+            <a class="btn btn-secondary" href="{% url 'autoservice:garage_list' %}?favorites=1">Только избранные</a>
+        {% endif %}
     </div>
 </div>
 
@@ -93,8 +100,33 @@
                     {% endif %}
 
                     <div class="car-card-actions">
+                        <button
+                            class="btn btn-secondary quick-view-btn"
+                            type="button"
+                            data-title="{{ car.display_title }}"
+                            data-image="{% if car.display_image %}{{ car.display_image.url }}{% endif %}"
+                            data-year="{{ car.display_year }}"
+                            data-engine="{{ car.display_engine }}"
+                            data-power="{{ car.display_horsepower }}"
+                            data-torque="{{ car.display_torque }}"
+                            data-mileage="{{ car.mileage }}"
+                            data-color="{{ car.current_color }}"
+                        >
+                            Быстрый просмотр
+                        </button>
+
                         <a class="btn" href="{% url 'autoservice:car_detail' car_pk=car.pk %}">Карточка машины</a>
                         <a class="btn btn-secondary" href="{% url 'autoservice:edit_car' car_pk=car.pk %}">Редактировать</a>
+
+                        <form method="post" action="{% url 'autoservice:toggle_favorite' car_pk=car.pk %}">
+                            {% csrf_token %}
+                            {% if car.is_favorite %}
+                                <button class="btn btn-secondary" type="submit">Убрать из избранного</button>
+                            {% else %}
+                                <button class="btn btn-secondary" type="submit">В избранное</button>
+                            {% endif %}
+                        </form>
+
                         <a class="btn btn-secondary" href="{% url 'autoservice:service_recommendations' car_pk=car.pk %}">Рекомендации</a>
                         <a class="btn btn-secondary" href="{% url 'autoservice:parts_catalog' car_pk=car.pk %}">Запчасти</a>
                         <a class="btn btn-secondary" href="{% url 'autoservice:service_list' car_pk=car.pk %}">Обслуживание</a>
@@ -118,6 +150,103 @@ document.querySelectorAll('.color-dot[data-color]').forEach((el) => {
     const color = el.dataset.color;
     if (color) {
         el.style.background = color;
+    }
+});
+</script>
+
+<div class="quick-modal" id="quickModal">
+    <div class="quick-modal-backdrop" id="quickModalBackdrop"></div>
+
+    <div class="quick-modal-content">
+        <button class="quick-modal-close" type="button" id="quickModalClose">×</button>
+
+        <div class="quick-modal-grid">
+            <div class="quick-modal-image-wrap">
+                <img id="quickModalImage" class="quick-modal-image" src="" alt="">
+            </div>
+
+            <div class="quick-modal-info">
+                <h3 id="quickModalTitle">Автомобиль</h3>
+
+                <div class="detail-specs">
+                    <div class="spec-item">
+                        <span class="spec-label">Год</span>
+                        <span class="spec-value" id="quickModalYear"></span>
+                    </div>
+
+                    <div class="spec-item">
+                        <span class="spec-label">Двигатель</span>
+                        <span class="spec-value" id="quickModalEngine"></span>
+                    </div>
+
+                    <div class="spec-item">
+                        <span class="spec-label">Мощность</span>
+                        <span class="spec-value" id="quickModalPower"></span>
+                    </div>
+
+                    <div class="spec-item">
+                        <span class="spec-label">Момент</span>
+                        <span class="spec-value" id="quickModalTorque"></span>
+                    </div>
+
+                    <div class="spec-item">
+                        <span class="spec-label">Пробег</span>
+                        <span class="spec-value" id="quickModalMileage"></span>
+                    </div>
+
+                    <div class="spec-item">
+                        <span class="spec-label">Цвет</span>
+                        <span class="spec-value" id="quickModalColor"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+const quickModal = document.getElementById('quickModal');
+const quickModalBackdrop = document.getElementById('quickModalBackdrop');
+const quickModalClose = document.getElementById('quickModalClose');
+const quickModalImage = document.getElementById('quickModalImage');
+
+document.querySelectorAll('.quick-view-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        document.getElementById('quickModalTitle').textContent = btn.dataset.title || 'Автомобиль';
+        document.getElementById('quickModalYear').textContent = btn.dataset.year || '—';
+        document.getElementById('quickModalEngine').textContent = btn.dataset.engine || '—';
+        document.getElementById('quickModalPower').textContent = (btn.dataset.power || '0') + ' л.с.';
+        document.getElementById('quickModalTorque').textContent = (btn.dataset.torque || '0') + ' Нм';
+        document.getElementById('quickModalMileage').textContent = (btn.dataset.mileage || '0') + ' км';
+        document.getElementById('quickModalColor').textContent = btn.dataset.color || '—';
+
+        if (btn.dataset.image) {
+            quickModalImage.src = btn.dataset.image;
+            quickModalImage.style.display = 'block';
+        } else {
+            quickModalImage.style.display = 'none';
+        }
+
+        quickModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    });
+});
+
+function closeQuickModal() {
+    quickModal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+if (quickModalClose) {
+    quickModalClose.addEventListener('click', closeQuickModal);
+}
+
+if (quickModalBackdrop) {
+    quickModalBackdrop.addEventListener('click', closeQuickModal);
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && quickModal.classList.contains('active')) {
+        closeQuickModal();
     }
 });
 </script>

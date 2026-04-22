@@ -52,8 +52,27 @@ def register_view(request):
 @login_required
 def garage_list(request):
     cars = UserCar.objects.filter(user=request.user).select_related('car_model')
-    return render(request, 'autoservice/garage_list.html', {'cars': cars})
+    favorites_count = cars.filter(is_favorite=True).count()
 
+    show_favorites = request.GET.get('favorites') == '1'
+    if show_favorites:
+        cars = cars.filter(is_favorite=True)
+
+    return render(request, 'autoservice/garage_list.html', {
+        'cars': cars,
+        'favorites_count': favorites_count,
+        'show_favorites': show_favorites,
+    })
+
+@login_required
+def toggle_favorite(request, car_pk):
+    user_car = get_object_or_404(UserCar, pk=car_pk, user=request.user)
+
+    if request.method == 'POST':
+        user_car.is_favorite = not user_car.is_favorite
+        user_car.save()
+
+    return redirect('autoservice:garage_list')
 
 @login_required
 def add_car(request):
@@ -509,4 +528,46 @@ def car_3d_view(request, car_pk):
         'model_url': model_url,
         'saved_color': saved_color,
         'paint_keyword': paint_keyword,
+    })
+
+@login_required
+def add_multiple_expenses(request, car_pk):
+    user_car = get_object_or_404(UserCar, pk=car_pk, user=request.user)
+
+    if request.method == 'POST':
+        categories = request.POST.getlist('category')
+        amounts = request.POST.getlist('amount')
+        dates = request.POST.getlist('date')
+        comments = request.POST.getlist('comment')
+
+        created_count = 0
+
+        for category, amount, date, comment in zip(categories, amounts, dates, comments):
+            category = (category or '').strip()
+            amount = (amount or '').strip()
+            date = (date or '').strip()
+            comment = (comment or '').strip()
+
+            if not category or not amount or not date:
+                continue
+
+            ExpenseRecord.objects.create(
+                user_car=user_car,
+                category=category,
+                amount=amount,
+                date=date,
+                comment=comment,
+            )
+            created_count += 1
+
+        if created_count > 0:
+            messages.success(request, f'Добавлено расходов: {created_count}')
+        else:
+            messages.warning(request, 'Не удалось добавить расходы. Проверь заполнение полей.')
+
+        return redirect('autoservice:ownership_cost', car_pk=user_car.pk)
+
+    return render(request, 'autoservice/add_multiple_expenses.html', {
+        'user_car': user_car,
+        'category_choices': ExpenseRecord.CATEGORY_CHOICES,
     })

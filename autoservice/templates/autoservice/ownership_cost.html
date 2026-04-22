@@ -29,6 +29,7 @@
 
             <div class="actions">
                 <button class="btn" type="submit">Применить</button>
+                <a class="btn btn-secondary" href="{% url 'autoservice:add_multiple_expenses' car_pk=user_car.pk %}">Добавить несколько расходов</a>
                 <a class="btn btn-secondary" href="{% url 'autoservice:ownership_cost' car_pk=user_car.pk %}">Сбросить</a>
                 <a class="btn btn-secondary" href="{% url 'autoservice:add_expense' car_pk=user_car.pk %}">Добавить расход</a>
             </div>

@@ -15,6 +15,7 @@ urlpatterns = [
     path('garage/add/', views.add_car, name='add_car'),
     path('garage/<int:car_pk>/edit/', views.edit_car, name='edit_car'),
     path('garage/delete/<int:pk>/', views.delete_car, name='delete_car'),
+    path('garage/<int:car_pk>/toggle-favorite/', views.toggle_favorite, name='toggle_favorite'),
 
     path('garage/<int:car_pk>/', views.car_detail, name='car_detail'),
     path('garage/<int:car_pk>/recommendations/', views.service_recommendations, name='service_recommendations'),
@@ -32,4 +33,5 @@ urlpatterns = [
     path('garage/<int:car_pk>/ownership-cost/add/', views.add_expense, name='add_expense'),
 
     path('garage/<int:car_pk>/3d/', views.car_3d_view, name='car_3d_view'),
+    path('garage/<int:car_pk>/ownership-cost/add-multiple/', views.add_multiple_expenses, name='add_multiple_expenses'),
 ]

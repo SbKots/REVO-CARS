@@ -29,6 +29,8 @@ class CarModel(models.Model):
 class UserCar(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='cars', verbose_name="Пользователь")
 
+    is_favorite = models.BooleanField(default=False, verbose_name="В избранном")
+    
     car_model = models.ForeignKey(
         CarModel,
         on_delete=models.SET_NULL,

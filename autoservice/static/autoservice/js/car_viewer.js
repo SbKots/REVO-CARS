@@ -201,3 +201,4 @@ function normalizeHexColor(value) {
 
     return '#ffffff';
 }
+
